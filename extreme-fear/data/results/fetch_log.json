@@ -1,0 +1,50 @@
+[
+  {
+    "file": "fng.json",
+    "url": "https://api.alternative.me/fng/?limit=0&format=json",
+    "fetched_at": "2026-10-29T18:22:07+00:00",
+    "http_status": 200,
+    "sha256": "9dfedd5a18571f22bfd7489ded680b6866d3ff94b9afec4dabf05dc2bfcfdc93",
+    "bytes": 300803
+  },
+  {
+    "file": "btc_klines_01.json",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000&startTime=1501545600000",
+    "fetched_at": "2026-10-29T18:22:10+00:00",
+    "http_status": 200,
+    "sha256": "651049a55ad2f2d1e5e071f6f13941d38a11f0fdada805c2c6cf346d5b521bc7",
+    "bytes": 180357
+  },
+  {
+    "file": "btc_klines_02.json",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000&startTime=1589328000000",
+    "fetched_at": "2026-10-29T18:22:13+00:00",
+    "http_status": 200,
+    "sha256": "8dd88eb5a74462712050d88ccda8d5599821975ac2453060a844234c41de5fd2",
+    "bytes": 187281
+  },
+  {
+    "file": "btc_klines_03.json",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000&startTime=1675728000000",
+    "fetched_at": "2026-10-29T18:22:16+00:00",
+    "http_status": 200,
+    "sha256": "f30b9e364e83482a8ce3ecb25b3abbb8b1841b408eab8a97412d0700748b78cc",
+    "bytes": 187535
+  },
+  {
+    "file": "btc_klines_04.json",
+    "url": "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000&startTime=1762128000000",
+    "fetched_at": "2026-10-29T18:22:18+00:00",
+    "http_status": 200,
+    "sha256": "f9df9a670adb35e634cc33f90f8198f32ffddceeb9e3259e5727813a6b03031f",
+    "bytes": 67168
+  },
+  {
+    "file": "alternative_me_method_2026-10-29.html",
+    "url": "https://alternative.me/crypto/fear-and-greed-index/",
+    "fetched_at": "2026-10-29T20:09:10+00:00",
+    "http_status": 200,
+    "sha256": "5251e60c068bb43de15ee092be3152a8f41e39c23e9e2b39ea360af49462696a",
+    "bytes": 31613
+  }
+]

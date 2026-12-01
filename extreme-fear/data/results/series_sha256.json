@@ -1,0 +1,10 @@
+{
+  "cutoff": {
+    "fng_last_day": "2026-10-29",
+    "btc_closed_before": "2026-10-29T12:00:00Z"
+  },
+  "fng_days": 3189,
+  "btc_days": 3360,
+  "fng": "9f994dc17aaef1714b6011db6f93a6c8aa83f7d3f83ecf7a8772386a2309bf4c",
+  "btc": "58b4408cb676895d1c08998b648fb976ccce8da6d2fdcbb1c29c950c384109f9"
+}

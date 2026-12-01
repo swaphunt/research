@@ -145,6 +145,23 @@
           "source": "scripts/01_prepare.py"
         }
       }
+    },
+    "cutoff": {
+      "fng_last_day": {
+        "value": "2026-10-29",
+        "desc": "Cutoff: last Fear & Greed day used",
+        "source": "scripts/01_prepare.py"
+      },
+      "btc_closed_before": {
+        "value": "2026-10-29T12:00:00Z",
+        "desc": "Cutoff: only BTC daily candles closed before this UTC time",
+        "source": "scripts/01_prepare.py"
+      }
+    },
+    "btc_days": {
+      "value": 3360,
+      "desc": "Days with a closed BTCUSDT daily candle",
+      "source": "scripts/01_prepare.py"
     }
   },
   "method": {
@@ -480,6 +497,11 @@
               "value": 0.37211785911068834,
               "desc": "Matched, 7 days: expected share of matched days within +-14 days of an episode",
               "source": "scripts/02_analysis.py"
+            },
+            "no2018_n": {
+              "value": 21,
+              "desc": "Without 2018, 7 days: episodes with a return",
+              "source": "scripts/02_analysis.py"
             }
           },
           "r30": {
@@ -616,6 +638,11 @@
             "matched_share_near14": {
               "value": 0.3739150607854964,
               "desc": "Matched, 30 days: expected share of matched days within +-14 days of an episode",
+              "source": "scripts/02_analysis.py"
+            },
+            "no2018_n": {
+              "value": 21,
+              "desc": "Without 2018, 30 days: episodes with a return",
               "source": "scripts/02_analysis.py"
             }
           },
@@ -754,6 +781,11 @@
               "value": 0.3775893201368637,
               "desc": "Matched, 90 days: expected share of matched days within +-14 days of an episode",
               "source": "scripts/02_analysis.py"
+            },
+            "no2018_n": {
+              "value": 21,
+              "desc": "Without 2018, 90 days: episodes with a return",
+              "source": "scripts/02_analysis.py"
             }
           },
           "r180": {
@@ -890,6 +922,11 @@
             "matched_share_near14": {
               "value": 0.3774758093100016,
               "desc": "Matched, 180 days: expected share of matched days within +-14 days of an episode",
+              "source": "scripts/02_analysis.py"
+            },
+            "no2018_n": {
+              "value": 20,
+              "desc": "Without 2018, 180 days: episodes with a return",
               "source": "scripts/02_analysis.py"
             }
           },
@@ -1805,6 +1842,71 @@
             "value": 21,
             "desc": "Fear episodes without 2018",
             "source": "scripts/02_analysis.py"
+          },
+          "first_episode_days_observed_before": {
+            "value": 1,
+            "desc": "Index days observed before the first fear episode",
+            "source": "scripts/02_analysis.py"
+          },
+          "strict_start": {
+            "episodes": {
+              "value": 26,
+              "desc": "Episodes (fear) when the first episode needs 14 observed days outside the zone",
+              "source": "scripts/02_analysis.py"
+            },
+            "episodes_dropped": {
+              "value": 1,
+              "desc": "Episodes (fear) that the strict start rule removes",
+              "source": "scripts/02_analysis.py"
+            },
+            "r7": {
+              "n": {
+                "value": 26,
+                "desc": "Strict start, 7 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": -0.019891466264515434,
+                "desc": "Strict start, 7 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r30": {
+              "n": {
+                "value": 26,
+                "desc": "Strict start, 30 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": -0.005392035405760387,
+                "desc": "Strict start, 30 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r90": {
+              "n": {
+                "value": 26,
+                "desc": "Strict start, 90 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": -0.10646409518846695,
+                "desc": "Strict start, 90 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r180": {
+              "n": {
+                "value": 25,
+                "desc": "Strict start, 180 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": -0.019754496600622784,
+                "desc": "Strict start, 180 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            }
           }
         },
         "reset7": {
@@ -3286,6 +3388,71 @@
               "r30": {
                 "value": -0.055591579304885785,
                 "desc": "30-day return after 2026-09-22",
+                "source": "scripts/02_analysis.py"
+              }
+            }
+          },
+          "first_episode_days_observed_before": {
+            "value": 461,
+            "desc": "Index days observed before the first greed episode",
+            "source": "scripts/02_analysis.py"
+          },
+          "strict_start": {
+            "episodes": {
+              "value": 14,
+              "desc": "Episodes (greed) when the first episode needs 14 observed days outside the zone",
+              "source": "scripts/02_analysis.py"
+            },
+            "episodes_dropped": {
+              "value": 0,
+              "desc": "Episodes (greed) that the strict start rule removes",
+              "source": "scripts/02_analysis.py"
+            },
+            "r7": {
+              "n": {
+                "value": 14,
+                "desc": "Strict start, 7 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": 0.0259035359335138,
+                "desc": "Strict start, 7 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r30": {
+              "n": {
+                "value": 14,
+                "desc": "Strict start, 30 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": 0.02483430718547175,
+                "desc": "Strict start, 30 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r90": {
+              "n": {
+                "value": 13,
+                "desc": "Strict start, 90 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": 0.19676021224488305,
+                "desc": "Strict start, 90 days: median",
+                "source": "scripts/02_analysis.py"
+              }
+            },
+            "r180": {
+              "n": {
+                "value": 13,
+                "desc": "Strict start, 180 days: episodes with a return",
+                "source": "scripts/02_analysis.py"
+              },
+              "median": {
+                "value": 0.18134958457403783,
+                "desc": "Strict start, 180 days: median",
                 "source": "scripts/02_analysis.py"
               }
             }

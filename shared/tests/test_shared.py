@@ -160,3 +160,39 @@ def test_private_full_findings_count(tmp_path):
     (s / "data" / "results" / "private").mkdir()
     (s / "data" / "results" / "private" / "findings_full.json").write_text(json.dumps({"b": {"value": 2.5}}))
     assert check_numbers.check(s) == []
+
+
+CITED = {"r": {"r180": {"n": {"value": 26}, "median": {"value": -0.0391}}, "r30": {"n": {"value": 27}},
+               "k": {"value": 20},
+               "last": {"value": "2026-10-28"}}}
+
+
+def test_cited_key_must_match_its_number(tmp_path):
+    ok = "Median −3.9 % (`r.r180.median`), n = 26 (`r.r180.n`), 27 episodes (`r.r30.n`)."
+    assert check_numbers.check(make_study(tmp_path, CITED, ok)) == []
+
+
+def test_cited_key_catches_wrong_n_and_wrong_sign(tmp_path):
+    # 27 and 3.9 both exist in findings.json, so only the cited-key check can catch these
+    text = "n = 27 (`r.r180.n`) and +3.9 % (`r.r180.median`)"
+    bad = check_numbers.check(make_study(tmp_path, CITED, text))
+    assert [b[2] for b in bad] == ["27", "+3.9"]
+    assert "r.r180.n" in bad[0][3]
+
+
+def test_cited_key_aliases_and_text_inside_parenthesis(tmp_path):
+    allowed = {"key_aliases": {"P": "r.r180"}, "constants": ["2024"]}
+    s = make_study(tmp_path, CITED, "−3.9 % (without 2024, `P.median`) and 27 (`P.n`)", allowed)
+    assert [b[2] for b in check_numbers.check(s)] == ["27"]
+
+
+def test_cited_key_skips_what_it_cannot_pair(tmp_path):
+    # several keys, templates, file names, text keys, words in between, "k of n", dates, code blocks
+    text = ("26 and −3.9 % (`r.r180.n`, `r.r180.median`), 27 (`r.r{h}.n`), 26 (`fng_gaps.json`), "
+            "to 2026-10-28 (`r.last`), 26 episodes (`r.r30.n`), 20 of 26 (`r.r30.n`)\n```\n27 (`r.r180.n`)\n```")
+    assert check_numbers.check(make_study(tmp_path, CITED, text)) == []
+
+
+def test_cited_key_does_not_pair_across_another_number(tmp_path):
+    s = make_study(tmp_path, CITED, "27 and 26 (`r.r180.n`)")
+    assert check_numbers.check(s) == []

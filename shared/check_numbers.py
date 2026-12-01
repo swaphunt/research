@@ -16,7 +16,15 @@ Numbers that are not results go in data/results/allowed_numbers.json:
     {"constants": ["0.1"], "brief": ["46"]}
 "constants" are definitions (fees, thresholds), "brief" are the brief's expectations,
 which FINDINGS.md quotes in order to test them. Both must be strings exactly as they appear in the text.
-Exits with code 1 if there are numbers without a source.
+
+Cited keys: a number followed directly by one findings.json key in parentheses, e.g.
+    −3.9 % (`results.fear.r180.median`)   or   n = 26 (`results.fear.r180.n`)
+must be that key's value (same formats as above, and not the opposite sign). This is how n per horizon is
+checked: write n with its key next to the median. Only "%" may stand between the number and the parenthesis,
+and the parenthesis may hold one key only; other citations ("3189 days (`key`)", "595 of 597 (`key`)",
+several keys, templates like r{h}) are not checked. Short key prefixes are declared in allowed_numbers.json: {"key_aliases": {"P": "results.label.fear.reset14"}}.
+
+Exits with code 1 if there are numbers without a source or numbers that differ from their cited key.
 """
 import json
 import re
@@ -78,18 +86,60 @@ def strip(text: str) -> str:
     return text
 
 
+CITED = re.compile(
+    r"(?<![\w.,])(?<!of\s)(?<!af\s)(?P<sign>[-−+])?\$?(?P<num>\d[\d.,]*\d|\d)\s*%?\s*"  # the number, not "k of n"
+    r"\((?:[^()`|]{0,40},\s*)?`(?P<key>[^`]+)`[^()`|]*\)")  # "(`key`)" or "(without 2024, `key`)", one key only
+
+
+def lookup(sources: list, aliases: dict, key: str):
+    """The numeric value of the dot path `key` (first part may be an alias) in one of the findings files, or None."""
+    head, _, rest = key.partition(".")
+    path = (aliases.get(head, head) + ("." + rest if rest else "")).split(".")
+    for node in sources:
+        for p in path:
+            node = node.get(p) if isinstance(node, dict) else None
+        v = node.get("value") if isinstance(node, dict) else None
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return v
+    return None
+
+
+def check_cited(text: str, sources: list, aliases: dict, danish: bool) -> list:
+    """(line number, number, message) for each number that differs from the single key cited right after it."""
+    bad, fenced = [], False
+    for ln, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if fenced:
+            continue
+        line = re.sub(r"\d{4}-\d{2}-\d{2}(T[\d:]+Z?)?", "DATE", line)
+        for m in CITED.finditer(line):
+            v = lookup(sources, aliases, m["key"])
+            if v is None:
+                continue  # not a key (file name, template like r{h}) or not a number
+            sign = m["sign"] or ""
+            wrong_sign = (sign in "-−" and sign and v > 0) or (sign == "+" and v < 0)
+            if wrong_sign or not any(r in variants(v) for r in readings(m["num"], danish)):
+                bad.append((ln, sign + m["num"], f"differs from `{m['key']}` = {v!r}"))
+    return bad
+
+
 def check(study: Path, names=("article.md", "FINDINGS.md")) -> list:
     results = study / "data" / "results"
-    ok = set()
+    ok, sources, aliases = set(), [], {}
     # a study may keep its full key figures privately and export a reduced findings.json
     for fj in (results / "findings.json", results / "private" / "findings_full.json"):
         if fj.exists():
-            for x in leaves(json.loads(fj.read_text())):
+            sources.append(json.loads(fj.read_text()))
+            for x in leaves(sources[-1]):
                 ok |= variants(x)
     allowed_file = results / "allowed_numbers.json"
     if allowed_file.exists():
-        for vals in json.loads(allowed_file.read_text()).values():
-            ok |= set(vals)
+        for group, vals in json.loads(allowed_file.read_text()).items():
+            if group == "key_aliases":
+                aliases = vals
+            else:
+                ok |= set(vals)
 
     bad = []
     for name in names:
@@ -103,6 +153,7 @@ def check(study: Path, names=("article.md", "FINDINGS.md")) -> list:
                 if any(r in ok or re.fullmatch(r"\d|(19|20)\d\d", r) for r in readings(s, danish)):
                     continue
                 bad.append((name, ln, s, line.strip()[:110]))
+        bad += [(name, ln, s, msg) for ln, s, msg in check_cited(f.read_text(), sources, aliases, danish)]
     return bad
 
 
@@ -113,7 +164,7 @@ def main(argv):
     bad = check(Path(argv[1]), ("article.md", "FINDINGS.md", *argv[2:]))
     for name, ln, s, ctx in bad:
         print(f"{name}:{ln}: '{s}'  …{ctx}")
-    print(f"\n{len(bad)} numbers not traced to findings.json")
+    print(f"\n{len(bad)} numbers not traced to findings.json or different from their cited key")
     return 1 if bad else 0
 
 

@@ -1,12 +1,16 @@
 """Forward BTC returns after Extreme Fear / Extreme Greed episodes against three baselines.
 
-Definitions (approved at review 2026-10-29, locked before returns were seen):
+Definitions (approved at the internal review 2026-10-29; there is no public pre-registration):
 - Zones: primarily the index's labels (fear <= 25, greed >= 76); robustness the brief's (< 20, > 80).
 - Episode: first day in the zone after at least RESET index days outside. Primary 14, robustness 7 and 30.
+  The first observed day counts as outside the zone: the counter starts at RESET, so a zone day at the very
+  start of the series is an episode even with fewer than RESET observed days before it. The strict rule
+  (RESET observed days required) is reported as a sensitivity check (strict_start.* in findings.json).
 - Return: close(d+h) / close(d) - 1 for h in HORIZONS calendar days; entry = close on the signal day.
+  Episodes without a close at d+h are left out for that horizon, so n can differ between horizons.
 - Baselines:
   1. all index days,
-  2. 10,000 draws of n random index days (n = number of episodes),
+  2. 10,000 draws of n random index days (n = number of episodes with a return at that horizon),
   3. matched: per episode one random day outside the zone whose 30-day trailing return is
      within +-MATCH_TOL of the episode's; 10,000 repetitions.
 - Uncertainty: 95% bootstrap interval on the median (10,000 resamples of the episodes).
@@ -47,8 +51,11 @@ def load() -> pd.DataFrame:
     return d
 
 
-def episode_days(fng: pd.Series, cond, reset: int) -> pd.DatetimeIndex:
-    out, outside = [], reset
+def episode_days(fng: pd.Series, cond, reset: int, strict_start: bool = False) -> pd.DatetimeIndex:
+    """First day in the zone after at least `reset` index days outside it. By default the first observed day
+    counts as outside the zone (the counter starts at `reset`); with strict_start the counter starts at 0,
+    so the first episode needs `reset` observed days outside the zone before it."""
+    out, outside = [], 0 if strict_start else reset
     for day, inside in cond(fng).items():
         if inside:
             if outside >= reset:
@@ -155,6 +162,7 @@ def extras(d: pd.DataFrame, F):
                 col = f"r{h}"
                 e = ep_x18[d.loc[ep_x18, col].notna().to_numpy()]
                 med, pct, pool, lo, hi = matched(d, e, h, in_zone, rng18, full=True)
+                F.add(f"{key}.r{h}.no2018_n", len(e), f"Without 2018, {h} days: episodes with a return", SRC)
                 F.add(f"{key}.r{h}.no2018_median", float(np.median(d.loc[e, col])), f"Without 2018, {h} days: median", SRC)
                 F.add(f"{key}.r{h}.no2018_matched_median", med, f"Without 2018, matched, {h} days: median", SRC)
                 F.add(f"{key}.r{h}.no2018_matched_pctile", pct, f"Without 2018, matched, {h} days: share lower", SRC)
@@ -167,6 +175,21 @@ def extras(d: pd.DataFrame, F):
             e = ep[d.loc[ep, f"r{h}"].notna().to_numpy()]
             F.add(f"{key}.r{h}.matched_share_near14", matched_near_share(d, e, h, in_zone, near(d.index, ep, 14)),
                   f"Matched, {h} days: expected share of matched days within +-14 days of an episode", SRC)
+        # added after publication (public issue #4): the episode rule counts the first observed day as outside
+        # the zone. Sensitivity: the strict rule, where the first episode needs 14 observed days before it.
+        # No random draws, so no other number moves.
+        strict = episode_days(d.fng, cond, 14, strict_start=True)
+        F.add(f"{key}.first_episode_days_observed_before", int((d.index < ep[0]).sum()),
+              f"Index days observed before the first {zone} episode", SRC)
+        F.add(f"{key}.strict_start.episodes", len(strict),
+              f"Episodes ({zone}) when the first episode needs 14 observed days outside the zone", SRC)
+        F.add(f"{key}.strict_start.episodes_dropped", len(ep.difference(strict)),
+              f"Episodes ({zone}) that the strict start rule removes", SRC)
+        assert strict.isin(ep).all(), "the strict start rule must only remove episodes"
+        for h in HORIZONS:
+            x = d.loc[strict, f"r{h}"].dropna().to_numpy()
+            F.add(f"{key}.strict_start.r{h}.n", len(x), f"Strict start, {h} days: episodes with a return", SRC)
+            F.add(f"{key}.strict_start.r{h}.median", float(np.median(x)), f"Strict start, {h} days: median", SRC)
 
 
 def main():

@@ -4,6 +4,12 @@ Output: data/raw/fng.json, data/raw/btc_klines_*.json and data/raw/fetch_log.jso
 (url, time, HTTP status, sha256 per file). Runs politely with an identifiable User-Agent.
 
 If raw data already exists, it is used (so the study can be reproduced exactly). `--refresh` fetches again.
+
+No cutoff here: both APIs return the whole history up to the day of the fetch, and the raw responses are
+stored as they come. The study's cutoff (common.FNG_LAST_DAY, common.BTC_CLOSED_BEFORE) is applied in
+01_prepare.py, which also compares the cut series with data/results/series_sha256.json. The log of the
+published study's own fetch is in data/results/fetch_log.json; a later fetch has other hashes for fng.json
+and the last candle page, because those responses contain later days.
 """
 import hashlib
 import json

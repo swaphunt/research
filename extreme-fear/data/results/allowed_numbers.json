@@ -27,5 +27,9 @@
     "25",
     "15",
     "10"
-  ]
+  ],
+  "key_aliases": {
+    "P": "results.label.fear.reset14",
+    "G": "results.label.greed.reset14"
+  }
 }

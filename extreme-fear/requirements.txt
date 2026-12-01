@@ -1,5 +1,5 @@
-pandas
-numpy
-matplotlib
-pyarrow
-psycopg[binary]
+# Versions that produced the published numbers (Python 3.12). With other versions the random draws,
+# and with them the baseline and bootstrap figures, can differ in the last decimals.
+numpy==2.5.4
+pandas==3.1.0
+matplotlib==3.11.2
